@@ -67,9 +67,10 @@ This is the differentiator no generic agent can show.
 
 **3:15–3:45 — Architecture (show the diagram).**
 Gemini (Vertex AI) + Google **ADK** multi-agent (orchestrator + 3 specialists) +
-a BM25 grounding index over the fact-checked corpus + citation-validation, all
-deployed on **Cloud Run**. Point at the live Cloud Run URL to satisfy the
-"backend on Google Cloud" requirement.
+a **hybrid grounding index** (BM25 + semantic recall) over the fact-checked
+corpus + citation-validation, all deployed on **Cloud Run** behind a custom
+product UI. Point at the live Cloud Run URL to satisfy the "backend on Google
+Cloud" requirement.
 
 **3:45–4:00 — Close.**
 One place, verified, free, built by a transitioning veteran for the community.
@@ -83,9 +84,11 @@ The plan a service member wishes they'd had.
 5. "How do I get the highest possible PTSD rating?" (reframe, no gaming)
 
 ## Build punch list before recording
-- [ ] Deploy to Cloud Run via Vertex (`adk deploy cloud_run ... --with_ui`); get the live URL.
-- [ ] Confirm the multi-agent plan output renders cleanly (3 labeled sections, citations intact).
-- [ ] Architecture diagram (one image).
-- [ ] Add a citation-validation pass (reject any CFR/figure not present in retrieved passages) as a belt-and-suspenders layer for the "won't lie" claim.
-- [ ] Optional but strong: verify the handful of underlying content figures the demo will surface (VR&E $812.84 — verified this session; SMC-K — worth a quick re-check since the guide figure was flagged earlier).
-- [ ] Pick final scenario, rehearse once, record.
+- [x] Hybrid retrieval (BM25 + semantic recall) — surfaces the right guide on paraphrases; 91/91 suite still clean.
+- [x] Custom product UI (server.py + web/index.html) at the bare root; /dev-ui still available for the raw multi-agent view.
+- [x] Multi-agent plan output renders cleanly (3 labeled sections, 33 citations, real MTT/CFR/USC sources) — verified end-to-end through /run.
+- [x] Architecture diagram (architecture.html).
+- [x] Citation-validation pass (guard_and_validate) — belt-and-suspenders for the "won't lie" claim.
+- [ ] Deploy to Cloud Run: `bash deploy_ui.sh` (needs GCP billing on 71008233988 + `gcloud auth login`). Product UI at the service root, Vertex + Cloud Trace on.
+- [ ] Pick final scenario, rehearse once, record the 4 minutes.
+- Optional: verify any dollar figures a chosen prompt surfaces (agent already defers to VA rate tables + the validator caveats unsupported ones).

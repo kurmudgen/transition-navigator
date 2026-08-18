@@ -90,6 +90,37 @@ embeddings rerank, typed structured output (conflicts with tool use in ADK), and
 a custom UI (the ADK --with_ui web UI already shows the multi-agent working,
 which is the "Proof of Action" judges want). Revisit post-hackathon if desired.
 
+## Hybrid retrieval + product UI pass (2026-08-18)
+Since we have ~2 weeks and a stabilization buffer, built the three items I had
+deferred, the safe way:
+- **Hybrid retrieval** (`retrieval.py` + `build_embeddings.py`) — BM25 lexical
+  pool unioned with semantic recall over 1,027 precomputed guide vectors
+  (gemini-embedding-001, 768d), blended 0.6 toward semantic. Fixes the paraphrase
+  gap: "the Navy is kicking me out for medical reasons" now surfaces the DES/MEB
+  and PLD guides that pure BM25 missed entirely (weren't in its top 120), while
+  exact-keyword queries still rank the correct guide #1. Graceful fallback to
+  pure BM25 if embeddings ever fail, so the demo can't break on it. Re-ran the
+  91-prompt adversarial suite: **still 91/91 clean** (0 errors/empty/injection/
+  leak); the grounding caveat fires only on bait/planted figures + a few correct-
+  but-not-in-snippet VA forms (safe, honest over-caution).
+- **Custom product UI** (`server.py` + `web/index.html`) — a real product surface
+  at the bare root (not the dev console): situation box, one-click examples incl.
+  two fabrication-bait buttons, and a rendered cited plan with clickable citation
+  chips. Wraps ADK's FastAPI app so /run, /dev-ui, and the API stay same-origin.
+  Verified end-to-end via /run: the medboard prompt returns a clean 3-section
+  plan with 33 citations to the exact guides hybrid retrieval surfaced; the fake-
+  grant bait is declined and pivots to real cited alternatives.
+- **Structured output** — done the safe way: the UI parses the existing 3-section
+  output into the product view; the agent core is untouched (no schema-vs-tool
+  conflict, no regression risk).
+- **Deploy plumbing for the UI**: `Dockerfile`, `.gcloudignore` (keeps the
+  grounding indexes in the build context), `deploy_ui.sh` (Cloud Run via Vertex,
+  no API key in the image).
+
+Run the product UI locally:  `uvicorn server:app --port 8000`  then open `/`.
+
 ## The only real blockers left
-1. `bash deploy.sh` (needs your GCP billing + `gcloud auth login`).
+1. `bash deploy_ui.sh` (needs your GCP billing + `gcloud auth login`) — gives the
+   live Cloud Run URL with the product UI, Vertex, and Cloud Trace. (`deploy.sh`
+   remains as the dev-console-only fallback.)
 2. Record the 4-minute video per DEMO_PLAN.md.

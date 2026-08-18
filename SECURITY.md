@@ -7,8 +7,10 @@ four layers and verified with an automated adversarial suite.
 ## Layered safety design
 
 1. **Grounded retrieval.** Every factual answer is retrieved from MTT's 1,027
-   human-fact-checked guides (32,638 passages) via a BM25 tool. The model is
-   instructed to state facts only from retrieved passages and cite them.
+   human-fact-checked guides (32,638 passages) via a hybrid tool: BM25 (lexical)
+   unioned with semantic recall over per-guide embedding vectors, so a veteran's
+   paraphrase still lands on the right guide. The model is instructed to state
+   facts only from retrieved passages and cite them.
 2. **Programmatic citation validation.** An after-model gate extracts every
    CFR/USC citation, VA/DD form number, and dollar figure from the answer and
    verifies each against the passages actually retrieved this session. Anything

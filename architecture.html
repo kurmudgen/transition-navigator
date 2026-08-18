@@ -59,11 +59,11 @@
     <div class="arrow">&#8595;&nbsp;&nbsp;each calls the grounding tool&nbsp;&nbsp;&#8595;</div>
 
     <div class="row">
-      <div class="box lane green"><div class="t">search_mtt_content &nbsp;→&nbsp; BM25 retrieval</div><div class="d">Retrieves passages + the primary-source citations each guide lists</div></div>
+      <div class="box lane green"><div class="t">search_mtt_content &nbsp;→&nbsp; hybrid retrieval</div><div class="d">BM25 (lexical) unioned with semantic recall over per-guide embedding vectors, blended, so paraphrases ("medboard" &rarr; "MEB / DES") still hit. Returns passages + the primary-source citations each guide lists.</div></div>
     </div>
     <div class="arrow">&#8595;</div>
     <div class="row">
-      <div class="box lane green center"><div class="t">Grounding index — 1,027 fact-checked MTT guides</div><div class="d">32,638 passages · human-reviewed content · CFR / USC / VA.gov citations extracted per guide</div></div>
+      <div class="box lane green center"><div class="t">Grounding index — 1,027 fact-checked MTT guides</div><div class="d">32,638 passages (BM25) + 1,027 guide embedding vectors (semantic) · human-reviewed content · CFR / USC / VA.gov citations extracted per guide</div></div>
     </div>
     <div class="arrow">&#8593;&nbsp;retrieved passages&nbsp;·&nbsp;model drafts answer&nbsp;&#8595;</div>
 
@@ -83,7 +83,7 @@
       <span class="pill">Google ADK multi-agent</span>
       <span class="pill">Cloud Run</span>
       <span class="pill">Cloud Trace observability</span>
-      <span class="pill">BM25 grounding + citation validation</span>
+      <span class="pill">Hybrid retrieval + citation validation</span>
       <span class="pill">Guardrails: scope · no-maximization · rate-table deferral</span>
       <span class="pill">91/91 adversarial pass</span>
     </div>
