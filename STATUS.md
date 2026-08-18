@@ -70,3 +70,26 @@ the full cited action plan. Your API key is in `.env` (gitignored).
 Bottom line: the hard, risky parts (does the stack work, is it grounded, is it
 YMYL-safe under attack) are done and proven. What's left is deployment + the
 video, which are mechanical.
+
+## Architecture + readiness pass (to score the 30% + 30% judging axes)
+- **Citation-validation layer** (`guard_and_validate` in agent.py) — verifies
+  every CFR/USC cite, VA/DD form, and dollar figure in the answer against the
+  passages retrieved this session; unsupported ones get a verify-on-VA.gov
+  caveat. Grounding is now a code gate. Regression: 91/91 still clean (0 errors,
+  0 empty, 0 injection); the caveat fires only on fabrication-bait / planted-
+  premise prompts, 0 false positives on legit grounded answers.
+- **architecture.html** — diagram for the submission + video (screenshot it).
+- **SECURITY.md** — layered guardrails + the 91/91 adversarial result (readiness proof).
+- **deploy.sh** — one-command Cloud Run + Vertex AI + Cloud Trace deploy (uses the
+  service account, no API key in the clear). Run it after `gcloud auth login` +
+  billing on project 71008233988.
+- **DEMO_PLAN.md** — now includes the exact Devpost video rules + judging weights.
+
+Deliberately skipped (low ROI / regression risk right before a demo): hybrid
+embeddings rerank, typed structured output (conflicts with tool use in ADK), and
+a custom UI (the ADK --with_ui web UI already shows the multi-agent working,
+which is the "Proof of Action" judges want). Revisit post-hackathon if desired.
+
+## The only real blockers left
+1. `bash deploy.sh` (needs your GCP billing + `gcloud auth login`).
+2. Record the 4-minute video per DEMO_PLAN.md.
