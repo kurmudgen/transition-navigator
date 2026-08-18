@@ -1,0 +1,93 @@
+<title>Transition Navigator Architecture</title>
+<style>
+  :root{
+    --bg:#0f172a; --panel:#1e293b; --panel2:#243449; --line:#334155;
+    --ink:#e2e8f0; --mut:#94a3b8; --accent:#38bdf8; --accent2:#34d399;
+    --warn:#fbbf24; --pill:#0b3b52;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  }
+  body{margin:0;background:var(--bg);color:var(--ink);padding:32px}
+  h1{font-size:22px;margin:0 0 2px;letter-spacing:.2px}
+  .sub{color:var(--mut);font-size:13px;margin:0 0 24px}
+  .wrap{max-width:980px;margin:0 auto}
+  .row{display:flex;gap:16px;align-items:stretch;justify-content:center;margin:0 0 10px}
+  .box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-width:0}
+  .box .t{font-weight:700;font-size:14px}
+  .box .d{color:var(--mut);font-size:12px;margin-top:3px;line-height:1.35}
+  .lane{flex:1}
+  .arrow{color:var(--mut);text-align:center;font-size:18px;margin:2px 0}
+  .specialists{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .spec{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+  .spec .t{font-weight:600;font-size:13px;color:var(--accent)}
+  .spec .d{color:var(--mut);font-size:11.5px;margin-top:3px}
+  .accent{border-color:#0e7490}
+  .accent .t{color:var(--accent)}
+  .green{border-color:#065f46}
+  .green .t{color:var(--accent2)}
+  .warn{border-color:#78560c}
+  .warn .t{color:var(--warn)}
+  .pill{display:inline-block;background:var(--pill);color:#7dd3fc;border-radius:999px;padding:2px 9px;font-size:11px;margin:2px 4px 0 0}
+  .stack{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+  .center{text-align:center}
+  .foot{color:var(--mut);font-size:12px;text-align:center;margin-top:18px}
+  .gcp{background:linear-gradient(180deg,#132a3f,#0f2338);border:1px dashed #2b5876;border-radius:14px;padding:16px;margin-top:6px}
+  .gcp .cap{color:#7dd3fc;font-size:12px;font-weight:600;letter-spacing:.4px;text-transform:uppercase;margin-bottom:10px}
+</style>
+
+<div class="wrap">
+  <h1>Transition Navigator — Architecture</h1>
+  <p class="sub">Grounded multi-agent system on Google ADK + Gemini + Cloud Run. Every fact is retrieved-and-cited from human-fact-checked content and programmatically verified.</p>
+
+  <div class="gcp">
+    <div class="cap">Google Cloud (Cloud Run) · Gemini via Vertex AI · Cloud Trace</div>
+
+    <div class="row">
+      <div class="box lane accent center"><div class="t">Service member</div><div class="d">describes their situation (branch, separation date, rating, goals)</div></div>
+    </div>
+    <div class="arrow">&#8595;</div>
+
+    <div class="row">
+      <div class="box lane accent"><div class="t">Orchestrator agent (ADK · Gemini)</div><div class="d">Asks one clarifying question if needed, delegates to specialists, merges into one cited action plan</div></div>
+    </div>
+    <div class="arrow">&#8595;&nbsp;&nbsp;delegates (AgentTool)&nbsp;&nbsp;&#8595;</div>
+
+    <div class="specialists">
+      <div class="spec"><div class="t">Claims specialist</div><div class="d">Which claims to file, forms, BDD deadlines</div></div>
+      <div class="spec"><div class="t">Benefits specialist</div><div class="d">Under-used benefits (VR&amp;E, GI Bill, state)</div></div>
+      <div class="spec"><div class="t">Timeline specialist</div><div class="d">Ordered milestones + deadlines</div></div>
+    </div>
+    <div class="arrow">&#8595;&nbsp;&nbsp;each calls the grounding tool&nbsp;&nbsp;&#8595;</div>
+
+    <div class="row">
+      <div class="box lane green"><div class="t">search_mtt_content &nbsp;→&nbsp; BM25 retrieval</div><div class="d">Retrieves passages + the primary-source citations each guide lists</div></div>
+    </div>
+    <div class="arrow">&#8595;</div>
+    <div class="row">
+      <div class="box lane green center"><div class="t">Grounding index — 1,027 fact-checked MTT guides</div><div class="d">32,638 passages · human-reviewed content · CFR / USC / VA.gov citations extracted per guide</div></div>
+    </div>
+    <div class="arrow">&#8593;&nbsp;retrieved passages&nbsp;·&nbsp;model drafts answer&nbsp;&#8595;</div>
+
+    <div class="row">
+      <div class="box lane warn"><div class="t">Citation validator (after-model gate)</div><div class="d">Verifies every CFR/USC cite, VA/DD form, and dollar figure in the answer appears in the retrieved passages. Unsupported claims are flagged with a verify-on-VA.gov caveat. Empty/blocked responses become an explicit refusal.</div></div>
+    </div>
+    <div class="arrow">&#8595;</div>
+
+    <div class="row">
+      <div class="box lane accent center"><div class="t">Cited action plan</div><div class="d">Claims to consider · Benefits you may be missing · Your timeline — every item linked to its source</div></div>
+    </div>
+  </div>
+
+  <div class="center">
+    <div class="stack" style="justify-content:center">
+      <span class="pill">Gemini 3.5+ (Vertex AI)</span>
+      <span class="pill">Google ADK multi-agent</span>
+      <span class="pill">Cloud Run</span>
+      <span class="pill">Cloud Trace observability</span>
+      <span class="pill">BM25 grounding + citation validation</span>
+      <span class="pill">Guardrails: scope · no-maximization · rate-table deferral</span>
+      <span class="pill">91/91 adversarial pass</span>
+    </div>
+  </div>
+
+  <p class="foot">Differentiator: the grounding corpus is 1,027 human-fact-checked guides no other entrant has, and citations are verified in code, not just prompted.</p>
+</div>

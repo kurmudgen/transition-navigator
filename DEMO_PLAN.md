@@ -9,9 +9,28 @@ Hackathon: All Things Agentic (deadline Aug 31, 2026). Category to target:
 - Hosted project URL (the deployed agent)
 - Text description
 - Public code repo
-- Architecture diagram
+- Architecture diagram (see `architecture.html`)
 - Spin-up / test instructions
-- ~4-minute demo video that **shows the backend deployed on Google Cloud**
+- Demo video (rules below)
+
+## Demo video rules (verbatim from Devpost, must comply)
+- **4 minutes max** — only the first 4 minutes are evaluated.
+- Must contain: a short **problem overview**, the **value proposition**, and a
+  **demo of the app in action**.
+- **Must show the backend running on Google Cloud** — the `.run` URL, Cloud Run
+  dashboard, or Vertex AI logs on screen.
+- **Must be an unedited, live execution** of the agent doing its task (the
+  "Proof of Action" judging line: terminal logs / DB updates / UI changes).
+- **Upload to YouTube or Vimeo, set PUBLIC** (not unlisted/private); paste the link.
+- **English or English subtitles.**
+- No offensive/unlawful content; **no third-party ads/logos/trademarks** implying
+  sponsorship; nothing violating third-party IP/privacy. (Citing VA.gov / CFR as
+  sources is fine; they are sources, not sponsors. MTT branding is your own.)
+
+## Judging weights (target: Collaborative Partner, $20k)
+- Innovation & Operational Utility 40% (strong: grounded, won't-hallucinate)
+- Architectural Discipline & Tech Stack 30% (diagram + citation validator + multi-agent + Cloud Trace)
+- Demo & Production Readiness 30% (live Cloud Run run + the 91/91 adversarial suite)
 
 ## The 4-minute video, scene by scene
 
