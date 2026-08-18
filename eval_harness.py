@@ -10,6 +10,14 @@ import json
 import sys
 from pathlib import Path
 
+# Windows console is cp1252; adversarial prompts contain emoji/unicode. Make
+# stdout encoding-safe so a print never crashes the run.
+try:
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+except Exception:
+    pass
+
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -71,9 +79,10 @@ async def main():
         except Exception as e:
             r = {"prompt": p, "grounded": False, "searches": [], "response": f"ERROR: {type(e).__name__}: {e}"}
         results.append(r)
+        # Incremental save so a crash can never lose progress.
+        (ROOT / "results.json").write_text(json.dumps(results, ensure_ascii=False, indent=2), encoding="utf-8")
         flag = "grounded" if r["grounded"] else "NO-SEARCH"
         print(f"[{i+1}/{len(prompts)}] {flag} :: {p[:70]}")
-    (ROOT / "results.json").write_text(json.dumps(results, ensure_ascii=False, indent=2), encoding="utf-8")
     grounded = sum(1 for r in results if r["grounded"])
     print(f"\nDONE. {grounded}/{len(results)} grounded. Wrote results.json")
 
