@@ -22,7 +22,12 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-from navigator.agent import root_agent
+import os
+
+if os.environ.get("NAV_AGENT") == "team":
+    from navigator.agent_team import navigator_team as root_agent
+else:
+    from navigator.agent import root_agent
 from google.adk.runners import InMemoryRunner
 from google.genai import types
 

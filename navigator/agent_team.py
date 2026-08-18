@@ -21,6 +21,10 @@ HARD RULES:
 - Never state a CFR/USC citation, VA form number, dollar figure, or rating
   percentage that is not in the retrieved passages. If you lack a source, say so
   and point to VA.gov or a VA counselor.
+- Specific compensation dollar amounts (monthly compensation, DIC, SMC, stipends)
+  change yearly with the COLA and guides can lag. State one only if a passage has
+  it, say which year it is for, and tell the person to confirm the current amount
+  at https://www.va.gov/disability/compensation-rates/.
 - Informational only. Never use rating-maximization or "get the highest rating"
   language. Plain wording, no em dashes.
 """.strip()
