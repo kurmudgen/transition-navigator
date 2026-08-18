@@ -7,3 +7,7 @@ __pycache__/
 dist/
 build/
 *.egg-info/
+
+# generated build artifacts / test outputs
+navigator/data/index.json
+results*.json

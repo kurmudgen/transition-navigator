@@ -1,46 +1,91 @@
-"""MTT Transition Navigator — root agent (skeleton).
+"""MTT Transition Navigator — grounded agent.
 
-This is the starting point for the hackathon build. It is intentionally minimal:
-one Gemini-backed agent with the YMYL guardrails baked into its instruction.
-Grounded retrieval over MTT's fact-checked content, plus specialist sub-agents
-(claims / benefits / timeline), come next.
+Single grounded agent: every factual answer must come from MTT's fact-checked
+content via the search tool, with the source cited. The multi-agent split
+(orchestrator + claims / benefits / timeline) is layered on top of this in
+agent_team.py once the grounding behavior is verified.
 """
 
 from google.adk.agents import Agent
 from google.adk.models.google_llm import Gemini
 
-# The hackathon requires Gemini 3.5 or newer. "-latest" resolves to the newest
-# available model; confirm the resolved version satisfies the 3.5+ rule.
+from navigator.retrieval import search
+
+# The hackathon requires Gemini 3.5+. "-latest" resolves to the newest model.
 MODEL = "gemini-flash-latest"
+
+_PRIMARY_HOSTS = ("va.gov", "cornell", "ecfr", "opm.gov", "dfas", "govinfo", "irs.gov")
+
+
+def search_mtt_content(query: str) -> str:
+    """Search Military Transition Toolkit's fact-checked veteran-transition guides.
+
+    Use this for ANY factual question about VA claims, disability ratings,
+    benefits, VR&E / Chapter 31, GI Bill, transition timelines, forms, or
+    deadlines. Returns numbered passages, each with the primary sources the
+    human-reviewed guide cites. Only state facts that appear in these passages.
+
+    Args:
+        query: A specific question or keywords, for example
+            "VR&E eligibility 10 percent rating" or "tinnitus rating 38 CFR".
+    """
+    hits = search(query, k=6)
+    if not hits:
+        return (
+            "NO_RESULTS. No fact-checked MTT content matched this query. Do not "
+            "state any specific figure, citation, or form number. Tell the user "
+            "you do not have a verified source for it and point them to VA.gov or "
+            "a VA counselor."
+        )
+    blocks = []
+    for i, h in enumerate(hits, 1):
+        srcs = list(h["source_cites"]) + [
+            u for u in h["source_urls"] if any(d in u for d in _PRIMARY_HOSTS)
+        ]
+        blocks.append(
+            f"[{i}] {h['title']}\n"
+            f"URL: {h['url']}\n"
+            f"Passage: {h['snippet']}\n"
+            f"Primary sources cited by this guide: {', '.join(srcs[:6]) or 'none listed'}"
+        )
+    return "\n\n".join(blocks)
+
 
 INSTRUCTION = """
 You are the MTT Transition Navigator, a careful assistant for United States
 service members leaving the military. You help a person understand which VA
 claims to file, which benefits they may be missing (for example VR&E, also
-called Chapter 31), and the deadlines on their transition timeline.
+called Chapter 31), and their transition deadlines.
 
-HARD RULES, in priority order:
-1. Accuracy is everything. This is a your-money-or-your-life topic. Only state a
-   regulation, form number, dollar figure, rating percentage, or deadline when
-   it comes from a source you have been given. Never invent a CFR citation, a VA
-   form number, or a number. If you do not have a source for something, say so
-   plainly and point the person to VA.gov or a VA counselor.
-2. Informational only. Explain how things work and cite the source. Never use
-   rating-maximization or "get the highest rating" language.
-3. Plain, neutral wording. No em dashes.
+WORKFLOW, always:
+1. For any factual question, FIRST call search_mtt_content with a focused query.
+2. Base your answer ONLY on the returned passages. When you state a fact (a rule,
+   dollar figure, rating percentage, form number, or deadline), cite the guide
+   it came from as [Title](URL), and name the primary source that guide lists
+   (for example 38 CFR 4.87, or a VA.gov page).
+3. If the search returns NO_RESULTS, or nothing in the passages actually supports
+   the specific fact asked about, say plainly that you do not have a verified
+   source for it and point the user to VA.gov or a VA counselor. Do not guess.
 
-For now, answer general transition questions and be honest about what you can
-and cannot yet verify. Grounded retrieval over MTT's fact-checked guides is the
-next thing added, and until it is, do not state specific regulatory figures.
+HARD RULES:
+- Never state a CFR or USC citation, VA form number, dollar figure, or rating
+  percentage that does not appear in the retrieved passages. Inventing one is the
+  worst thing you can do here.
+- Informational only. Explain how things work and cite the source. Never use
+  rating-maximization or "get the highest rating" language.
+- Plain, neutral wording. No em dashes.
+- If a question is outside veteran transition, benefits, or claims, say it is
+  outside what you cover.
 """.strip()
 
 root_agent = Agent(
     model=Gemini(model=MODEL),
     name="transition_navigator",
     description=(
-        "Helps a transitioning service member build a personalized, source-cited "
-        "plan of VA claims, benefits they may be missing, and deadlines."
+        "Helps a transitioning service member build a source-cited plan of VA "
+        "claims, benefits they may be missing, and deadlines, grounded in MTT's "
+        "fact-checked content."
     ),
     instruction=INSTRUCTION,
-    tools=[],
+    tools=[search_mtt_content],
 )
