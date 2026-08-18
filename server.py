@@ -32,6 +32,12 @@ app = get_fast_api_app(
 # Our product UI at / (same origin as /run, so the browser needs no CORS grant).
 app.mount("/ui", StaticFiles(directory=str(WEB), html=True), name="ui")
 
+# ADK's app registers its own "/" (redirects to /dev-ui). Drop it so the bare
+# root serves our product page instead; /dev-ui stays available on its own path.
+app.router.routes = [
+    r for r in app.router.routes if getattr(r, "path", None) != "/"
+]
+
 
 @app.get("/")
 def home():

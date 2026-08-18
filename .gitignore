@@ -12,3 +12,4 @@ build/
 navigator/data/index.json
 navigator/data/doc_embeddings.json
 results*.json
+run_*.log
