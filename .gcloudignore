@@ -1,0 +1,29 @@
+# Cloud Run build context. NOTE: without this file, gcloud falls back to
+# .gitignore and would drop the grounding indexes the app needs at runtime.
+# So we explicitly control the context here and KEEP navigator/data/*.json.
+.git/
+.venv/
+venv/
+__pycache__/
+*.pyc
+.adk/
+.env
+# test / eval artifacts and dev fixtures (not needed at runtime)
+results*.json
+run_*.log
+*_prompts.json
+*_adversarial.json
+*_test.json
+*_retest.json
+team_subset.json
+validator_test.json
+eval_harness.py
+build_battery.py
+team_adversarial.py
+team_test.py
+smoke_test.py
+# docs (not needed in the image)
+*.md
+architecture.html
+# NOTE: navigator/data/index.json and doc_embeddings.json are intentionally
+# NOT ignored — they are the grounding corpus the running app loads.

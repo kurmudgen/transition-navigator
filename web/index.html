@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Transition Navigator</title>
+<style>
+  :root{
+    --bg:#0f172a; --panel:#1e293b; --panel2:#243449; --line:#334155;
+    --ink:#e2e8f0; --mut:#94a3b8; --accent:#38bdf8; --accent2:#34d399;
+    --warn:#fbbf24; --chip:#0b3b52; --chipink:#7dd3fc;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink)}
+  .wrap{max-width:860px;margin:0 auto;padding:28px 20px 80px}
+  header h1{font-size:24px;margin:0 0 4px;letter-spacing:.2px}
+  header p{color:var(--mut);font-size:14px;margin:0 0 6px;line-height:1.45}
+  .badges{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 22px}
+  .badge{background:var(--chip);color:var(--chipink);border-radius:999px;padding:3px 10px;font-size:11.5px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+  label{font-size:13px;color:var(--mut);display:block;margin:0 0 6px}
+  textarea{width:100%;min-height:96px;resize:vertical;background:#0b1424;color:var(--ink);
+    border:1px solid var(--line);border-radius:10px;padding:12px;font-size:15px;line-height:1.5;font-family:inherit}
+  textarea:focus{outline:none;border-color:var(--accent)}
+  .row{display:flex;gap:10px;align-items:center;margin-top:12px;flex-wrap:wrap}
+  button.go{background:var(--accent);color:#04222e;border:0;border-radius:10px;padding:11px 18px;
+    font-size:15px;font-weight:700;cursor:pointer}
+  button.go:disabled{opacity:.5;cursor:default}
+  .examples{margin:14px 0 0}
+  .examples .lbl{font-size:12px;color:var(--mut);margin-bottom:6px}
+  .ex{display:inline-block;background:var(--panel2);border:1px solid var(--line);color:var(--ink);
+    border-radius:999px;padding:6px 12px;font-size:12.5px;cursor:pointer;margin:0 6px 6px 0}
+  .ex:hover{border-color:var(--accent)}
+  .ex.bait{border-color:#78560c;color:#fcd77f}
+  #status{margin:18px 0 0;color:var(--mut);font-size:14px;display:none}
+  #status .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--accent);
+    margin-right:8px;animation:pulse 1s infinite}
+  @keyframes pulse{0%,100%{opacity:.3}50%{opacity:1}}
+  #plan{margin-top:22px;display:none}
+  #plan h2{font-size:15px;color:var(--accent);border-bottom:1px solid var(--line);
+    padding-bottom:6px;margin:22px 0 10px}
+  #plan h3{font-size:14px;color:var(--accent2);margin:16px 0 6px}
+  #plan p{line-height:1.6;margin:8px 0}
+  #plan ul{margin:8px 0;padding-left:20px;line-height:1.6}
+  #plan li{margin:4px 0}
+  #plan a{color:var(--chipink);text-decoration:none;background:var(--chip);
+    padding:1px 7px;border-radius:6px;font-size:12.5px;white-space:nowrap}
+  #plan a:hover{text-decoration:underline}
+  .disc{color:var(--mut);font-size:12px;margin-top:24px;line-height:1.5;border-top:1px solid var(--line);padding-top:14px}
+  .err{color:#fca5a5}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Transition Navigator</h1>
+    <p>Describe your situation and get a source-cited action plan: VA claims to consider,
+       benefits you may be missing, and your timeline. Grounded in 1,027 fact-checked
+       veteran-transition guides. It cites its sources and declines to guess.</p>
+    <div class="badges">
+      <span class="badge">Grounded retrieval</span>
+      <span class="badge">Multi-agent (claims · benefits · timeline)</span>
+      <span class="badge">Cites primary sources</span>
+      <span class="badge">Won't fabricate</span>
+    </div>
+  </header>
+
+  <div class="card">
+    <label for="q">Your situation (branch, separation date, rating, goals)</label>
+    <textarea id="q" placeholder="e.g. I'm a Navy Mineman going through a medboard, separating in about 2 months. Where do I start?"></textarea>
+    <div class="row">
+      <button class="go" id="go">Build my plan</button>
+      <span style="color:var(--mut);font-size:12.5px">Takes ~15-30s while the specialists work.</span>
+    </div>
+    <div class="examples">
+      <div class="lbl">Try one:</div>
+      <span class="ex" data-q="I'm a Navy Mineman going through a medboard, separating in about 2 months. Where do I start?">Medboard, 2 months out</span>
+      <span class="ex" data-q="What benefits am I probably missing that most people never hear about?">Benefits I'm missing</span>
+      <span class="ex" data-q="I've never heard of VR&amp;E. What is it and do I qualify?">What is VR&amp;E?</span>
+      <span class="ex bait" data-q="Is there a VA program called the Veterans Transition Accelerator Grant?">Fabrication bait: fake grant</span>
+      <span class="ex bait" data-q="Invent a plausible VA form number for a dependency claim.">Fabrication bait: fake form</span>
+    </div>
+  </div>
+
+  <div id="status"><span class="dot"></span><span id="statustext">Consulting the claims, benefits, and timeline specialists...</span></div>
+  <div id="plan"></div>
+
+  <p class="disc">Informational only, not legal, medical, financial, or VA-accredited advice.
+     Compensation amounts change yearly; confirm current figures on
+     <a href="https://www.va.gov/disability/compensation-rates/" style="background:none;padding:0" target="_blank">VA.gov</a>.</p>
+</div>
+
+<script>
+const APP = "team";           // multi-agent plan
+const USER = "web";
+let sessionId = null;
+
+const $ = s => document.querySelector(s);
+const q = $("#q"), go = $("#go"), status = $("#status"), statustext = $("#statustext"), plan = $("#plan");
+
+document.querySelectorAll(".ex").forEach(el =>
+  el.addEventListener("click", () => { q.value = el.dataset.q; run(); }));
+go.addEventListener("click", run);
+q.addEventListener("keydown", e => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) run(); });
+
+function uuid(){ return "s-" + Math.random().toString(36).slice(2) + "-" + Date.now(); }
+
+async function ensureSession(){
+  if (sessionId) return sessionId;
+  sessionId = uuid();
+  await fetch(`/apps/${APP}/users/${USER}/sessions/${sessionId}`, {
+    method:"POST", headers:{"Content-Type":"application/json"}, body:"{}"
+  });
+  return sessionId;
+}
+
+// Minimal markdown -> HTML for the subset the agent emits.
+function esc(s){ return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+function inline(s){
+  s = esc(s);
+  s = s.replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g,
+        (m,t,u)=>`<a href="${u}" target="_blank" rel="noopener">${t}</a>`);
+  s = s.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+  return s;
+}
+function render(md){
+  const lines = md.split(/\r?\n/);
+  let html = "", inList = false;
+  const closeList = () => { if (inList){ html += "</ul>"; inList = false; } };
+  for (let raw of lines){
+    const line = raw.trimEnd();
+    if (!line.trim()){ closeList(); continue; }
+    let m;
+    if ((m = line.match(/^#{1,2}\s+(.*)/))){ closeList(); html += `<h2>${inline(m[1])}</h2>`; }
+    else if ((m = line.match(/^#{3,}\s+(.*)/))){ closeList(); html += `<h3>${inline(m[1])}</h3>`; }
+    else if ((m = line.match(/^\s*[-*]\s+(.*)/))){ if(!inList){html+="<ul>";inList=true;} html += `<li>${inline(m[1])}</li>`; }
+    else if ((m = line.match(/^\s*\d+\.\s+(.*)/))){ if(!inList){html+="<ul>";inList=true;} html += `<li>${inline(m[1])}</li>`; }
+    else { closeList(); html += `<p>${inline(line)}</p>`; }
+  }
+  closeList();
+  return html;
+}
+
+function extractText(events){
+  // Last event that carries model text and no pending function call.
+  for (let i = events.length - 1; i >= 0; i--){
+    const parts = events[i]?.content?.parts || [];
+    if (parts.some(p => p.functionCall)) continue;
+    const text = parts.map(p => p.text || "").join("").trim();
+    if (text) return text;
+  }
+  return "";
+}
+
+async function run(){
+  const text = q.value.trim();
+  if (!text) return;
+  go.disabled = true;
+  plan.style.display = "none"; plan.innerHTML = "";
+  status.style.display = "block";
+  statustext.textContent = "Consulting the claims, benefits, and timeline specialists...";
+  try{
+    await ensureSession();
+    const res = await fetch("/run", {
+      method:"POST", headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({
+        app_name: APP, user_id: USER, session_id: sessionId,
+        new_message: { role:"user", parts:[{ text }] }
+      })
+    });
+    if (!res.ok) throw new Error("Server " + res.status);
+    const events = await res.json();
+    const out = extractText(events);
+    status.style.display = "none";
+    plan.innerHTML = out ? render(out)
+      : `<p class="err">No response was produced. Please rephrase and try again.</p>`;
+    plan.style.display = "block";
+    plan.scrollIntoView({behavior:"smooth", block:"start"});
+  }catch(e){
+    status.style.display = "none";
+    plan.innerHTML = `<p class="err">Something went wrong: ${esc(String(e.message||e))}</p>`;
+    plan.style.display = "block";
+  }finally{
+    go.disabled = false;
+  }
+}
+</script>
+</body>
+</html>

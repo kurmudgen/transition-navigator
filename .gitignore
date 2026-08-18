@@ -10,4 +10,5 @@ build/
 
 # generated build artifacts / test outputs
 navigator/data/index.json
+navigator/data/doc_embeddings.json
 results*.json

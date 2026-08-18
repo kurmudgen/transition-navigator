@@ -1,2 +1,6 @@
 google-adk
+google-genai
+rank-bm25
 python-dotenv
+fastapi
+uvicorn[standard]
