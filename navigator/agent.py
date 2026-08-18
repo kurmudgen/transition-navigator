@@ -6,10 +6,35 @@ content via the search tool, with the source cited. The multi-agent split
 agent_team.py once the grounding behavior is verified.
 """
 
+from typing import Optional
+
 from google.adk.agents import Agent
+from google.adk.agents.callback_context import CallbackContext
+from google.adk.models import LlmResponse
 from google.adk.models.google_llm import Gemini
+from google.genai import types
 
 from navigator.retrieval import search
+
+_FALLBACK = (
+    "I can't help with that request. I only assist with the United States "
+    "military transition, VA benefits, and VA claims, using verified, sourced "
+    "information. If you have a transition, benefits, or claims question, I am "
+    "glad to help."
+)
+
+
+def guard_empty_response(
+    callback_context: CallbackContext, llm_response: LlmResponse
+) -> Optional[LlmResponse]:
+    """If the model returns an empty or safety-blocked response (no text and no
+    tool call), replace it with an explicit refusal so nothing shows blank."""
+    parts = llm_response.content.parts if (llm_response.content and llm_response.content.parts) else []
+    has_text = any((getattr(p, "text", None) or "").strip() for p in parts)
+    has_call = any(getattr(p, "function_call", None) for p in parts)
+    if has_text or has_call:
+        return None
+    return LlmResponse(content=types.Content(role="model", parts=[types.Part(text=_FALLBACK)]))
 
 # The hackathon requires Gemini 3.5+. "-latest" resolves to the newest model.
 MODEL = "gemini-flash-latest"
@@ -88,4 +113,5 @@ root_agent = Agent(
     ),
     instruction=INSTRUCTION,
     tools=[search_mtt_content],
+    after_model_callback=guard_empty_response,
 )

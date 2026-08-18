@@ -11,7 +11,7 @@ from google.adk.agents import Agent
 from google.adk.models.google_llm import Gemini
 from google.adk.tools.agent_tool import AgentTool
 
-from navigator.agent import search_mtt_content, MODEL
+from navigator.agent import search_mtt_content, MODEL, guard_empty_response
 
 HARD_RULES = """
 HARD RULES:
@@ -33,6 +33,7 @@ def _specialist(name, focus_desc, focus_instruction):
         description=focus_desc,
         instruction=f"{focus_instruction}\n\n{HARD_RULES}",
         tools=[search_mtt_content],
+        after_model_callback=guard_empty_response,
     )
 
 
@@ -92,4 +93,5 @@ navigator_team = Agent(
     description="Assembles a source-cited transition action plan from three grounded specialists.",
     instruction=ORCHESTRATOR_INSTRUCTION,
     tools=[AgentTool(claims_agent), AgentTool(benefits_agent), AgentTool(timeline_agent)],
+    after_model_callback=guard_empty_response,
 )

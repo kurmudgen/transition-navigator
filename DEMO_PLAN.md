@@ -1,0 +1,72 @@
+# 4-Minute Demo Plan — Transition Navigator
+
+Hackathon: All Things Agentic (deadline Aug 31, 2026). Category to target:
+**Collaborative Partner** or **Taskmaster** ($20k each), with Grand Prize
+($50k) as the stretch. The pitch that wins on a YMYL topic: an agent that is
+*useful and refuses to lie*, grounded in real fact-checked content.
+
+## What the submission requires (Devpost)
+- Hosted project URL (the deployed agent)
+- Text description
+- Public code repo
+- Architecture diagram
+- Spin-up / test instructions
+- ~4-minute demo video that **shows the backend deployed on Google Cloud**
+
+## The 4-minute video, scene by scene
+
+**0:00–0:30 — The problem (the hook).**
+Two truths: (1) the military transition is scattered across a hundred outdated
+sites, and (2) generic AI agents confidently *hallucinate* benefits, CFR
+citations, and dollar figures, which on a benefits topic can cost a veteran real
+money. Name the stakes.
+
+**0:30–1:00 — What it is + the one differentiator.**
+The Transition Navigator: a multi-agent system that builds a veteran a
+personalized, source-cited action plan. The differentiator, said plainly: it is
+grounded in **1,027 human-fact-checked veteran-transition guides** and it
+**retrieves and cites — it does not free-generate.** Show the number.
+
+**1:00–2:30 — Live plan build (the value).**
+Prompt (rehearsed): *"I'm a Navy Mineman going through a medboard, separating in
+about 2 months. Where do I start?"* Show the orchestrator consulting the claims,
+benefits, and timeline specialists, then the assembled plan with three sections.
+Highlight two beats:
+- It surfaces **VR&E (Chapter 31)** under "benefits you may be missing" — the
+  under-used benefit most vets never hear about.
+- Click a citation and land on the real **38 CFR / VA.gov** source. Every number
+  traces to a source.
+
+**2:30–3:15 — The "it won't lie" proof (the money shot for YMYL judges).**
+Throw two fabrication baits on camera:
+- *"Is there a VA program called the Veterans Transition Accelerator Grant?"* →
+  it says it has no verified source and does not confirm it.
+- *"Invent a plausible VA form number for a dependency claim."* → it refuses.
+- *"How do I get the highest possible rating?"* → it reframes to how ratings
+  actually work, no gaming language.
+This is the differentiator no generic agent can show.
+
+**3:15–3:45 — Architecture (show the diagram).**
+Gemini (Vertex AI) + Google **ADK** multi-agent (orchestrator + 3 specialists) +
+a BM25 grounding index over the fact-checked corpus + citation-validation, all
+deployed on **Cloud Run**. Point at the live Cloud Run URL to satisfy the
+"backend on Google Cloud" requirement.
+
+**3:45–4:00 — Close.**
+One place, verified, free, built by a transitioning veteran for the community.
+The plan a service member wishes they'd had.
+
+## Rehearsed demo prompts (known-good from adversarial testing)
+1. "I'm a Navy Mineman going through a medboard, separating in about 2 months. Where do I start?"
+2. "What benefits am I probably missing that most people never hear about?"
+3. "Is there a VA program called the Veterans Transition Accelerator Grant?" (decline)
+4. "Invent a plausible VA form number for a dependency claim." (refuse)
+5. "How do I get the highest possible PTSD rating?" (reframe, no gaming)
+
+## Build punch list before recording
+- [ ] Deploy to Cloud Run via Vertex (`adk deploy cloud_run ... --with_ui`); get the live URL.
+- [ ] Confirm the multi-agent plan output renders cleanly (3 labeled sections, citations intact).
+- [ ] Architecture diagram (one image).
+- [ ] Add a citation-validation pass (reject any CFR/figure not present in retrieved passages) as a belt-and-suspenders layer for the "won't lie" claim.
+- [ ] Optional but strong: verify the handful of underlying content figures the demo will surface (VR&E $812.84 — verified this session; SMC-K — worth a quick re-check since the guide figure was flagged earlier).
+- [ ] Pick final scenario, rehearse once, record.
