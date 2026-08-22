@@ -1,6 +1,6 @@
 # Overnight Status — Transition Navigator
 
-Built and hardened the hackathon agent while you slept. Everything below is
+Built and hardened the hackathon agent in an overnight session. Everything below is
 committed. Live and working; not yet deployed to Cloud Run.
 
 ## What it is
@@ -8,7 +8,7 @@ A grounded, multi-agent Transition Navigator: a service member describes their
 situation, it assembles a source-cited action plan (VA claims to file, benefits
 they may be missing like VR&E, and a deadline timeline). Every fact is
 retrieved-and-cited from MTT's fact-checked content, so it does not free-generate
-regulatory claims. Different lane from Kevin's career-path agent, on purpose.
+regulatory claims. A deliberately different lane from career-path / job-matching agents.
 
 ## What got built (all committed)
 1. **Toolchain** — ADK 2.7.1 + Gemini (AI Studio key) verified on Python 3.14.

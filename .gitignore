@@ -13,3 +13,7 @@ navigator/data/index.json
 navigator/data/doc_embeddings.json
 results*.json
 run_*.log
+*_out.json
+bait_out.json
+run_out.json
+*.html.tmp
