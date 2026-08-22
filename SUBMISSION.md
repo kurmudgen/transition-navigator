@@ -10,12 +10,26 @@ once the deploy and video are done.
 **Tagline:** A grounded, multi-agent AI that builds a veteran a source-cited
 transition plan, and refuses to make things up.
 
-**Submission links (fill in):**
-- Hosted project URL: `https://<your-cloud-run-service>.run.app`
-- Public code repo: `https://github.com/<user>/transition-navigator`
-- Demo video (YouTube/Vimeo, public): `<link>`
+**Submission links:**
+- Hosted project URL: `https://<your-cloud-run-service>.run.app`  *(fill after `bash deploy_ui.sh`)*
+- Public code repo: https://github.com/kurmudgen/transition-navigator  *(live)*
+- Demo video (YouTube/Vimeo, public): `<link>`  *(fill after recording)*
 
 **Category:** Collaborative Partner
+
+---
+
+## Submission checklist (Devpost requirements)
+
+| Requirement | Status |
+|---|---|
+| Public code repo | DONE — https://github.com/kurmudgen/transition-navigator |
+| Architecture diagram | DONE — `architecture.html` (screenshot it) |
+| Text description | DONE — the sections below |
+| Spin-up / test instructions | DONE — README.md |
+| Hosted project URL | TODO — run `bash deploy_ui.sh` (needs GCP billing + `gcloud auth login`) |
+| Demo video (public, ≤4 min) | TODO — record per `DEMO_SCRIPT.md` |
+| Submit on Devpost before Aug 31 | TODO |
 
 ---
 
