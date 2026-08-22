@@ -11,7 +11,8 @@
 # Then:  bash deploy_ui.sh
 set -euo pipefail
 
-PROJECT="${GOOGLE_CLOUD_PROJECT:-71008233988}"
+# Use the project ID (not the number) — `gcloud run deploy` requires the ID.
+PROJECT="${GOOGLE_CLOUD_PROJECT:-gen-lang-client-0281908924}"
 REGION="${GOOGLE_CLOUD_LOCATION:-us-central1}"
 SERVICE="transition-navigator"
 
@@ -43,6 +44,7 @@ gcloud run deploy "$SERVICE" \
   --memory=2Gi \
   --cpu=2 \
   --timeout=300 \
+  --quiet \
   --set-env-vars="GOOGLE_GENAI_USE_VERTEXAI=TRUE,GOOGLE_CLOUD_PROJECT=${PROJECT},GOOGLE_CLOUD_LOCATION=${REGION},NAV_TRACE=1"
 
 echo ">> Done. The product UI is at the service URL (/). Dev console at /dev-ui."

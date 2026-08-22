@@ -6,6 +6,7 @@ content via the search tool, with the source cited. The multi-agent split
 agent_team.py once the grounding behavior is verified.
 """
 
+import os
 import re
 from typing import Optional
 
@@ -74,8 +75,11 @@ def guard_and_validate(
     )
     return LlmResponse(content=types.Content(role="model", parts=[types.Part(text=text + note)]))
 
-# The hackathon requires Gemini 3.5+. "-latest" resolves to the newest model.
-MODEL = "gemini-flash-latest"
+# Model name. Default works on both Vertex AI (production) and the Gemini API
+# (local dev). Override with NAV_MODEL to bump versions without a code change.
+# Note: AI-Studio-only aliases like "gemini-flash-latest" do NOT resolve on
+# Vertex, which requires a concrete published model name.
+MODEL = os.environ.get("NAV_MODEL", "gemini-2.5-flash")
 
 _PRIMARY_HOSTS = ("va.gov", "cornell", "ecfr", "opm.gov", "dfas", "govinfo", "irs.gov")
 
